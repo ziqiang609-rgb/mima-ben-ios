@@ -160,7 +160,11 @@ struct NotesView: View {
     }
 
     private func noteRow(_ note: Note) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        HStack(alignment: .top, spacing: 10) {
+            if let first = note.attachments.first {
+                AttachmentThumbnailView(attachment: first, size: 52)
+            }
+            VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 if note.pinned {
                     Image(systemName: "pin.fill")
@@ -193,6 +197,12 @@ struct NotesView: View {
                 Text(note.updatedAt, style: .date)
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if !note.attachments.isEmpty {
+                    Label("\(note.attachments.count)", systemImage: "paperclip")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+            }
             }
         }
         .padding(.vertical, 2)

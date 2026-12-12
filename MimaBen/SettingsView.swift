@@ -49,7 +49,7 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Text("笔记用主密码派生的密钥在本地加密（AES-GCM），密码本身不保存、不上传。切到后台会自动上锁。")
+                    Text("笔记和图片/视频附件都在本地加密（AES-GCM）保存，密码本身不保存、不上传。切到后台会自动上锁，视频临时文件随之清除。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Text("忘了主密码将无法恢复笔记，也没有找回功能。卸载 app 会删除全部数据。")
@@ -75,7 +75,7 @@ struct SettingsView: View {
             currentPassword = ""
             newPassword = ""
             confirmPassword = ""
-            message = "密码已修改，全部笔记已用新密码重新加密。"
+            message = "密码已修改，笔记和附件照常可读。"
             messageIsError = false
         } catch VaultStore.ChangePasswordError.wrongCurrentPassword {
             message = "当前主密码不对。"

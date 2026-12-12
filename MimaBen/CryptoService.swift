@@ -4,8 +4,10 @@ import CommonCrypto
 import Security
 
 /// 加密服务：
-/// - 主密码经 PBKDF2-HMAC-SHA256（随机 salt）派生 256 位密钥
-/// - 笔记与校验块用 AES-GCM 加密
+/// - 主密码经 PBKDF2-HMAC-SHA256（随机 salt）派生 256 位密钥（KEK）
+/// - 笔记与附件用一把独立的随机数据密钥（DEK）AES-GCM 加密，
+///   DEK 本身被 KEK 加密（包装）后落盘；改密码只需重新包装 DEK，
+///   不必重新加密全部笔记和附件文件
 /// - 密码本身从不落盘
 enum CryptoService {
     /// PBKDF2 迭代次数（存入 UserDefaults，便于将来升级）
@@ -24,10 +26,19 @@ enum CryptoService {
     }
 
     static func randomSalt() throws -> Data {
-        var bytes = [UInt8](repeating: 0, count: saltLength)
+        try randomData(count: saltLength)
+    }
+
+    static func randomData(count: Int) throws -> Data {
+        var bytes = [UInt8](repeating: 0, count: count)
         let status = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
         guard status == errSecSuccess else { throw CryptoError.randomFailed }
         return Data(bytes)
+    }
+
+    /// 生成一把新的随机数据密钥（DEK，256 位）
+    static func makeDataKey() throws -> SymmetricKey {
+        SymmetricKey(data: try randomData(count: keyLength))
     }
 
     static func deriveKey(password: String, salt: Data, iterations: Int) throws -> SymmetricKey {
